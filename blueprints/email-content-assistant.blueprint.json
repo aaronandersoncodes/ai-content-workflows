@@ -1864,7 +1864,7 @@
                 "size": "1024x1024",
                 "model": "dall-e-3",
                 "style": "natural",
-                "prompt": "Do not include any text or words in the image. Prioritize multi-cultural female and persons of color. Do not include any people. {{24.choices[].message.content}}",
+                "prompt": "Do not include any people, text or words in the image. {{24.choices[].message.content}}",
                 "quality": "standard",
                 "response_format": "url"
               },
