@@ -44,6 +44,8 @@ SENSITIVE_KEYS = {
     "assistant_id",
     "fileid",
     "folderid",
+    "shareddrive",      # Google shared drive ID
+    "database",         # Notion database ID
     "to",
     "cc",
     "bcc",
@@ -61,9 +63,16 @@ PATTERNS = [
     ("openai api key", re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b")),
     ("slack token", re.compile(r"\bxox[abposr]-[A-Za-z0-9-]{10,}\b")),
     ("google sheet url", re.compile(r"https?://docs\.google\.com/spreadsheets/d/[A-Za-z0-9_-]+\S*", re.I)),
+    ("make scenario id", re.compile(r'(?<=scenario_id\\": \\")\d+|(?<=scenario_id": ")\d+')),
+    ("uuid", re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I)),
+    ("google shared drive id", re.compile(r"\b0A[A-Za-z0-9_-]{17}\b")),
     ("google id", re.compile(r"\b1[A-Za-z0-9_-]{32,}\b")),
     ("notion id", re.compile(r"\b[0-9a-f]{32}\b", re.I)),
 ]
+
+# Patterns before this index are distinctive enough to fail the leftover check.
+# The two broad ID patterns after it can match ordinary text, so they only redact.
+LEFTOVER_CHECKS = len(PATTERNS) - 2
 
 # Make's own placeholders ({{1.subject}}) are workflow logic, not data: keep them.
 MAKE_MAPPING = re.compile(r"^\{\{.*\}\}$", re.S)
@@ -116,7 +125,7 @@ def leftovers(node: Any) -> list[str]:
     """Secret-looking strings still present after sanitizing (should be empty)."""
     found: list[str] = []
     text = json.dumps(node)
-    for label, pattern in PATTERNS[:7]:
+    for label, pattern in PATTERNS[:LEFTOVER_CHECKS]:
         if pattern.search(text):
             found.append(label)
     return found
